@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Will you go on a date with me? 🌹</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--red:#C0392B;--pink:#F48FB1;--lpink:#FCE4EC;--orange:#FFAB76;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Quicksand',sans-serif;background:#fff5f7;min-height:100vh;overflow-x:hidden;}
+
+.page{display:none;min-height:100vh;flex-direction:column;align-items:center;
+  justify-content:center;padding:28px 20px;position:relative;
+  background:linear-gradient(150deg,#fff0f5 0%,#fff8fb 100%);}
+.page.active{display:flex;}
+
+/* floating petals bg */
+.hbg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.hf{position:absolute;animation:floatUp linear infinite;opacity:.22;}
+@keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);}100%{transform:translateY(-8vh) rotate(360deg);}}
+
+/* shared button */
+.btn-main{background:var(--red);color:#fff;font-family:'Quicksand',sans-serif;font-size:16px;font-weight:700;
+  padding:16px 44px;border:none;border-radius:50px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(192,57,43,.32);transition:transform .15s,box-shadow .15s;
+  position:relative;z-index:10;}
+.btn-main:hover{transform:scale(1.04);box-shadow:0 9px 28px rgba(192,57,43,.42);}
+.btn-main:disabled{background:#ccc;box-shadow:none;cursor:not-allowed;transform:none;}
+
+/* all SVG art: pointer-events none so NOTHING blocks buttons */
+.art{pointer-events:none;user-select:none;display:block;}
+
+/* PAGE 1 */
+.p1wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:480px;width:100%;}
+.question{font-size:clamp(22px,5vw,30px);font-weight:700;color:var(--red);text-align:center;line-height:1.3;}
+.btn-area{position:relative;width:320px;height:200px;display:flex;align-items:center;justify-content:center;z-index:100;}
+.btn-yes{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:var(--red);color:#fff;font-family:'Quicksand',sans-serif;
+  font-size:22px;font-weight:700;padding:18px 54px;border:none;border-radius:50px;
+  cursor:pointer;box-shadow:0 6px 24px rgba(192,57,43,.48);
+  transition:box-shadow .15s;z-index:110;pointer-events:auto;white-space:nowrap;}
+.btn-yes:hover{box-shadow:0 10px 32px rgba(192,57,43,.6);transform:translate(-50%,-50%) scale(1.07);}
+.btn-no{
+  position:absolute;background:var(--orange);color:#fff;font-family:'Quicksand',sans-serif;
+  font-size:13px;font-weight:600;padding:9px 22px;border:none;border-radius:50px;
+  cursor:default;z-index:105;white-space:nowrap;user-select:none;pointer-events:all;
+  transition:left .38s cubic-bezier(.34,1.56,.64,1),top .38s cubic-bezier(.34,1.56,.64,1);}
+
+/* PAGE 2 */
+.p2wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:440px;width:100%;text-align:center;}
+.exclaim-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:center;}
+.exclaim{font-size:clamp(22px,5vw,30px);font-weight:700;color:var(--red);}
+.cfwrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.cfp{position:absolute;top:-20px;animation:cfFall linear infinite;}
+@keyframes cfFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:.05;}}
+
+/* PAGE 3 */
+.p3wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:420px;width:100%;}
+.sec-title{font-size:clamp(20px,4.5vw,26px);font-weight:700;color:var(--pink);text-align:center;}
+label.plabel{font-size:14px;color:#2d2d2d;font-weight:600;align-self:flex-start;}
+input[type="date"]{width:100%;padding:12px 16px;border:2px solid #f9c0cf;border-radius:12px;
+  font-family:'Quicksand',sans-serif;font-size:14px;color:#2d2d2d;background:white;outline:none;}
+input[type="date"]:focus{border-color:var(--red);}
+.topts{width:100%;display:flex;flex-direction:column;gap:10px;}
+.topt{display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid #f9c0cf;
+  border-radius:12px;font-size:12px;color:#2d2d2d;background:white;cursor:pointer;
+  user-select:none;transition:border-color .2s,background .2s;}
+.topt:hover{border-color:var(--pink);}
+.topt.ok{border-color:var(--red);background:#fff0f4;}
+.topt.bad{border-color:#ff6b35;background:#fff3ee;animation:shake .42s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+.topt input[type=radio]{accent-color:var(--red);width:16px;height:16px;pointer-events:none;}
+.rmsg{display:none;font-size:12px;color:#c0392b;font-weight:700;padding:10px 16px;
+  background:#fff0f0;border:2px solid #f9c0cf;border-radius:12px;text-align:center;width:100%;}
+.rmsg.show{display:block;}
+
+/* PAGE 4 */
+.p4wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:460px;width:100%;text-align:center;}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;}
+.fc{display:flex;flex-direction:column;align-items:center;padding:14px 6px;border:2px solid #f9c0cf;
+  border-radius:16px;cursor:pointer;background:white;gap:6px;
+  transition:border-color .2s,transform .15s,background .2s;}
+.fc:hover{transform:scale(1.05);border-color:var(--red);}
+.fc.sel{border-color:var(--red);background:#fff0f4;}
+.fe{font-size:36px;}.fn{font-size:12px;font-weight:700;color:#2d2d2d;}
+
+/* PAGE 5 */
+.p5wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:440px;width:100%;text-align:center;}
+.sbox{width:100%;background:white;border:2px solid #f9c0cf;border-radius:16px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:12px;}
+.srow{display:flex;align-items:flex-start;gap:12px;}
+.si{font-size:24px;min-width:28px;text-align:center;}
+.sd{display:flex;flex-direction:column;gap:2px;}
+.sl{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em;}
+.sv{font-size:14px;color:#2d2d2d;font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ PAGE 1 – Proposal ═══════════════════ -->
+<div class="page active" id="page1">
+<div class="hbg" id="hbg"></div>
+<div class="p1wrap">
+
+  <!--
+    ROMANTIC ILLUSTRATION PAGE 1:
+    A hand holding out a gorgeous bouquet of three detailed roses,
+    surrounded by floating petals, sparkles and hearts.
+    Soft warm candlelit glow underneath.
+    pointer-events:none keeps YES button always clickable.
+  -->
+  <svg class="art" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:420px;">
+    <defs>
+      <!-- warm ground glow -->
+      <radialGradient id="glow1" cx="50%" cy="85%" r="55%">
+        <stop offset="0%" stop-color="#ffe8f0" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#fff0f5" stop-opacity="0"/>
+      </radialGradient>
+      <!-- rose petal gradient - deep red to pink -->
+      <radialGradient id="rp1" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/>
+        <stop offset="55%" stop-color="#d42040"/>
+        <stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <radialGradient id="rp2" cx="38%" cy="28%" r="65%">
+        <stop offset="0%" stop-color="#ffaac0"/>
+        <stop offset="55%" stop-color="#e03060"/>
+        <stop offset="100%" stop-color="#900820"/>
+      </radialGradient>
+      <radialGradient id="rp3" cx="32%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ff7090"/>
+        <stop offset="55%" stop-color="#c01838"/>
+        <stop offset="100%" stop-color="#7a0818"/>
+      </radialGradient>
+      <!-- leaf gradient -->
+      <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#66bb6a"/>
+        <stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+      <!-- stem gradient -->
+      <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2e7d32"/>
+        <stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+      <!-- hand skin -->
+      <radialGradient id="hand" cx="40%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#f8c8a0"/>
+        <stop offset="100%" stop-color="#c87840"/>
+      </radialGradient>
+      <!-- ribbon -->
+      <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f48fb1"/>
+        <stop offset="100%" stop-color="#c2185b"/>
+      </linearGradient>
+      <!-- heart gradient -->
+      <radialGradient id="hrt" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/>
+        <stop offset="100%" stop-color="#c0192b"/>
+      </radialGradient>
+      <!-- sparkle gold -->
+      <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffe082"/>
+        <stop offset="100%" stop-color="#ff8f00" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="softBlur"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="glowF"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- warm bg glow -->
+    <ellipse cx="210" cy="290" rx="200" ry="60" fill="url(#glow1)"/>
+    <!-- soft ambient light circles -->
+    <circle cx="210" cy="180" r="130" fill="#fff0f5" opacity=".35"/>
+
+    <!-- scattered background petals -->
+    <ellipse cx="40" cy="60" rx="12" ry="6" fill="#f48fb1" opacity=".5" transform="rotate(-30,40,60)"/>
+    <ellipse cx="380" cy="80" rx="10" ry="5" fill="#f06090" opacity=".45" transform="rotate(25,380,80)"/>
+    <ellipse cx="60" cy="200" rx="9" ry="5" fill="#f48fb1" opacity=".4" transform="rotate(15,60,200)"/>
+    <ellipse cx="370" cy="180" rx="11" ry="5" fill="#e84070" opacity=".4" transform="rotate(-20,370,180)"/>
+    <ellipse cx="90" cy="280" rx="10" ry="5" fill="#f48fb1" opacity=".35" transform="rotate(40,90,280)"/>
+    <ellipse cx="330" cy="270" rx="9" ry="5" fill="#f06090" opacity=".35" transform="rotate(-35,330,270)"/>
+    <ellipse cx="20" cy="140" rx="8" ry="4" fill="#f48fb1" opacity=".3" transform="rotate(20,20,140)"/>
+    <ellipse cx="400" cy="240" rx="8" ry="4" fill="#e84070" opacity=".3" transform="rotate(-15,400,240)"/>
+    <!-- mini hearts scattered -->
+    <text x="30" y="110" font-size="14" opacity=".5">💕</text>
+    <text x="375" y="130" font-size="12" opacity=".45">❤️</text>
+    <text x="55" y="250" font-size="11" opacity=".4">🌸</text>
+    <text x="355" y="240" font-size="13" opacity=".45">💕</text>
+    <text x="10" y="170" font-size="10" opacity=".35">✨</text>
+    <text x="395" y="170" font-size="10" opacity=".35">✨</text>
+
+    <!-- ═══ HAND holding bouquet ═══ -->
+    <!-- wrist / hand coming from bottom center -->
+    <path d="M175,295 Q185,270 190,250 Q192,235 200,228" stroke="url(#hand)" stroke-width="28" stroke-linecap="round" fill="none"/>
+    <path d="M245,295 Q235,270 230,250 Q228,235 220,228" stroke="url(#hand)" stroke-width="28" stroke-linecap="round" fill="none"/>
+    <!-- palm -->
+    <ellipse cx="210" cy="245" rx="38" ry="28" fill="url(#hand)"/>
+    <!-- fingers curling around stems -->
+    <path d="M175,242 Q170,228 178,220" stroke="url(#hand)" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M183,235 Q178,218 186,210" stroke="url(#hand)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M238,235 Q243,218 235,210" stroke="url(#hand)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M246,242 Q252,228 244,220" stroke="url(#hand)" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <!-- knuckle highlights -->
+    <ellipse cx="178" cy="229" rx="5" ry="3" fill="rgba(255,220,180,.4)" transform="rotate(-20,178,229)"/>
+    <ellipse cx="243" cy="229" rx="5" ry="3" fill="rgba(255,220,180,.4)" transform="rotate(20,243,229)"/>
+    <!-- fingernails pink -->
+    <ellipse cx="176" cy="218" rx="5" ry="3" fill="#f48fb1" opacity=".7" transform="rotate(-15,176,218)"/>
+    <ellipse cx="185" cy="208" rx="5" ry="3" fill="#f48fb1" opacity=".7" transform="rotate(-5,185,208)"/>
+    <ellipse cx="236" cy="208" rx="5" ry="3" fill="#f48fb1" opacity=".7" transform="rotate(5,236,208)"/>
+    <ellipse cx="245" cy="218" rx="5" ry="3" fill="#f48fb1" opacity=".7" transform="rotate(15,245,218)"/>
+
+    <!-- ═══ STEMS ═══ -->
+    <!-- left stem -->
+    <path d="M190,242 Q185,200 182,155 Q180,120 178,80" stroke="url(#stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- center stem -->
+    <path d="M210,238 Q210,195 210,150 Q210,110 210,65" stroke="url(#stem)" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- right stem -->
+    <path d="M230,242 Q235,200 238,155 Q240,120 242,80" stroke="url(#stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+    <!-- ═══ RIBBON / BOW ═══ -->
+    <path d="M182,215 Q210,225 238,215" fill="none" stroke="url(#rib)" stroke-width="7" stroke-linecap="round"/>
+    <!-- bow knot -->
+    <ellipse cx="210" cy="215" rx="8" ry="6" fill="url(#rib)"/>
+    <!-- bow left loop -->
+    <path d="M202,215 Q188,202 180,208 Q188,218 202,215Z" fill="url(#rib)" opacity=".9"/>
+    <!-- bow right loop -->
+    <path d="M218,215 Q232,202 240,208 Q232,218 218,215Z" fill="url(#rib)" opacity=".9"/>
+    <!-- ribbon tails -->
+    <path d="M205,220 Q196,234 190,248" stroke="url(#rib)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M215,220 Q224,234 230,248" stroke="url(#rib)" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+    <!-- ═══ LEAVES ═══ -->
+    <!-- leaf left lower -->
+    <path d="M188,180 Q165,168 162,152 Q175,155 188,170Z" fill="url(#leaf)"/>
+    <path d="M185,172 Q170,162 168,155" fill="none" stroke="#1b5e20" stroke-width="1.5" opacity=".5"/>
+    <!-- leaf right lower -->
+    <path d="M232,180 Q255,168 258,152 Q245,155 232,170Z" fill="url(#leaf)"/>
+    <!-- leaf left upper -->
+    <path d="M183,130 Q162,120 160,106 Q172,110 183,122Z" fill="url(#leaf)" opacity=".9"/>
+    <!-- leaf right upper -->
+    <path d="M237,130 Q258,120 260,106 Q248,110 237,122Z" fill="url(#leaf)" opacity=".9"/>
+
+    <!-- ═══ ROSES ═══ -->
+
+    <!-- LEFT ROSE (slightly lower, tilted left) -->
+    <g transform="translate(178,75) rotate(-12)">
+      <!-- sepals -->
+      <path d="M-6,18 Q-14,8 -8,0 Q0,10 0,18Z" fill="#2e7d32"/>
+      <path d="M6,18 Q14,8 8,0 Q0,10 0,18Z" fill="#388e3c"/>
+      <path d="M0,20 Q-4,8 0,0 Q4,8 0,20Z" fill="#2e7d32"/>
+      <!-- outer petals -->
+      <ellipse cx="-14" cy="4" rx="12" ry="8" fill="url(#rp1)" transform="rotate(-35,-14,4)"/>
+      <ellipse cx="14" cy="4" rx="12" ry="8" fill="url(#rp1)" transform="rotate(35,14,4)"/>
+      <ellipse cx="0" cy="-14" rx="10" ry="8" fill="url(#rp1)" transform="rotate(0,0,-14)"/>
+      <ellipse cx="-12" cy="-10" rx="11" ry="7" fill="url(#rp2)" transform="rotate(-55,-12,-10)"/>
+      <ellipse cx="12" cy="-10" rx="11" ry="7" fill="url(#rp2)" transform="rotate(55,12,-10)"/>
+      <!-- mid petals -->
+      <ellipse cx="-8" cy="-2" rx="10" ry="7" fill="url(#rp2)" transform="rotate(-20,-8,-2)"/>
+      <ellipse cx="8" cy="-2" rx="10" ry="7" fill="url(#rp2)" transform="rotate(20,8,-2)"/>
+      <ellipse cx="0" cy="-8" rx="9" ry="6" fill="url(#rp3)"/>
+      <!-- inner petals / center -->
+      <ellipse cx="-4" cy="2" rx="7" ry="5" fill="url(#rp3)" transform="rotate(-15,-4,2)"/>
+      <ellipse cx="4" cy="2" rx="7" ry="5" fill="url(#rp3)" transform="rotate(15,4,2)"/>
+      <!-- center spiral -->
+      <circle cx="0" cy="0" r="8" fill="#b01828"/>
+      <circle cx="0" cy="0" r="5" fill="#c02038"/>
+      <circle cx="0" cy="0" r="3" fill="#d83050"/>
+      <circle cx="-1" cy="-1" r="1.5" fill="#ff8fa8" opacity=".7"/>
+      <!-- petal edge highlights -->
+      <path d="M-10,8 Q-8,2 -4,0" fill="none" stroke="rgba(255,160,180,.6)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M10,8 Q8,2 4,0" fill="none" stroke="rgba(255,160,180,.5)" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- CENTER ROSE (tallest, centered) -->
+    <g transform="translate(210,60)">
+      <!-- sepals -->
+      <path d="M-7,22 Q-16,10 -9,0 Q0,12 0,22Z" fill="#2e7d32"/>
+      <path d="M7,22 Q16,10 9,0 Q0,12 0,22Z" fill="#388e3c"/>
+      <path d="M0,24 Q-5,10 0,0 Q5,10 0,24Z" fill="#2e7d32"/>
+      <!-- outer petals – slightly larger -->
+      <ellipse cx="-16" cy="5" rx="14" ry="9" fill="url(#rp2)" transform="rotate(-38,-16,5)"/>
+      <ellipse cx="16" cy="5" rx="14" ry="9" fill="url(#rp2)" transform="rotate(38,16,5)"/>
+      <ellipse cx="0" cy="-17" rx="12" ry="9" fill="url(#rp1)"/>
+      <ellipse cx="-14" cy="-12" rx="13" ry="8" fill="url(#rp1)" transform="rotate(-58,-14,-12)"/>
+      <ellipse cx="14" cy="-12" rx="13" ry="8" fill="url(#rp1)" transform="rotate(58,14,-12)"/>
+      <!-- mid petals -->
+      <ellipse cx="-9" cy="-3" rx="12" ry="8" fill="url(#rp2)" transform="rotate(-22,-9,-3)"/>
+      <ellipse cx="9" cy="-3" rx="12" ry="8" fill="url(#rp2)" transform="rotate(22,9,-3)"/>
+      <ellipse cx="0" cy="-10" rx="11" ry="7" fill="url(#rp3)"/>
+      <!-- inner petals -->
+      <ellipse cx="-5" cy="2" rx="9" ry="6" fill="url(#rp3)" transform="rotate(-18,-5,2)"/>
+      <ellipse cx="5" cy="2" rx="9" ry="6" fill="url(#rp3)" transform="rotate(18,5,2)"/>
+      <!-- center -->
+      <circle cx="0" cy="0" r="10" fill="#900818"/>
+      <circle cx="0" cy="0" r="7" fill="#b02030"/>
+      <circle cx="0" cy="0" r="4" fill="#d03850"/>
+      <circle cx="-1" cy="-1" r="2" fill="#ff8fa8" opacity=".75"/>
+      <!-- dew drop -->
+      <ellipse cx="6" cy="8" rx="3" ry="2" fill="rgba(255,255,255,.65)" transform="rotate(-20,6,8)"/>
+      <!-- petal highlights -->
+      <path d="M-12,10 Q-10,2 -5,0" fill="none" stroke="rgba(255,160,180,.65)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12,10 Q10,2 5,0" fill="none" stroke="rgba(255,160,180,.55)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-8,-14 Q-4,-8 0,-6" fill="none" stroke="rgba(255,160,180,.5)" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- RIGHT ROSE (slightly lower, tilted right) -->
+    <g transform="translate(242,75) rotate(12)">
+      <!-- sepals -->
+      <path d="M-6,18 Q-14,8 -8,0 Q0,10 0,18Z" fill="#2e7d32"/>
+      <path d="M6,18 Q14,8 8,0 Q0,10 0,18Z" fill="#388e3c"/>
+      <path d="M0,20 Q-4,8 0,0 Q4,8 0,20Z" fill="#2e7d32"/>
+      <!-- outer petals -->
+      <ellipse cx="-14" cy="4" rx="12" ry="8" fill="url(#rp3)" transform="rotate(-35,-14,4)"/>
+      <ellipse cx="14" cy="4" rx="12" ry="8" fill="url(#rp3)" transform="rotate(35,14,4)"/>
+      <ellipse cx="0" cy="-14" rx="10" ry="8" fill="url(#rp2)"/>
+      <ellipse cx="-12" cy="-10" rx="11" ry="7" fill="url(#rp1)" transform="rotate(-55,-12,-10)"/>
+      <ellipse cx="12" cy="-10" rx="11" ry="7" fill="url(#rp1)" transform="rotate(55,12,-10)"/>
+      <!-- mid petals -->
+      <ellipse cx="-8" cy="-2" rx="10" ry="7" fill="url(#rp2)" transform="rotate(-20,-8,-2)"/>
+      <ellipse cx="8" cy="-2" rx="10" ry="7" fill="url(#rp2)" transform="rotate(20,8,-2)"/>
+      <ellipse cx="0" cy="-8" rx="9" ry="6" fill="url(#rp1)"/>
+      <!-- inner petals -->
+      <ellipse cx="-4" cy="2" rx="7" ry="5" fill="url(#rp3)" transform="rotate(-15,-4,2)"/>
+      <ellipse cx="4" cy="2" rx="7" ry="5" fill="url(#rp3)" transform="rotate(15,4,2)"/>
+      <!-- center -->
+      <circle cx="0" cy="0" r="8" fill="#8b0818"/>
+      <circle cx="0" cy="0" r="5" fill="#a82030"/>
+      <circle cx="0" cy="0" r="3" fill="#c83050"/>
+      <circle cx="-1" cy="-1" r="1.5" fill="#ff9ab0" opacity=".7"/>
+      <!-- highlights -->
+      <path d="M-10,8 Q-8,2 -4,0" fill="none" stroke="rgba(255,160,180,.6)" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- SPARKLE STARS around bouquet -->
+    <!-- 4-point star sparkle macro -->
+    <g transform="translate(145,58)" opacity=".9">
+      <path d="M0,-12 Q2,-2 0,12 Q-2,-2 0,-12Z" fill="url(#spark)"/>
+      <path d="M-12,0 Q-2,2 12,0 Q-2,-2 -12,0Z" fill="url(#spark)"/>
+      <circle cx="0" cy="0" r="2.5" fill="#ffe082"/>
+    </g>
+    <g transform="translate(278,50)" opacity=".85">
+      <path d="M0,-10 Q2,-2 0,10 Q-2,-2 0,-10Z" fill="url(#spark)"/>
+      <path d="M-10,0 Q-2,2 10,0 Q-2,-2 -10,0Z" fill="url(#spark)"/>
+      <circle cx="0" cy="0" r="2" fill="#ffe082"/>
+    </g>
+    <g transform="translate(155,120)" opacity=".75">
+      <path d="M0,-8 Q1.5,-1.5 0,8 Q-1.5,-1.5 0,-8Z" fill="url(#spark)"/>
+      <path d="M-8,0 Q-1.5,1.5 8,0 Q-1.5,-1.5 -8,0Z" fill="url(#spark)"/>
+      <circle cx="0" cy="0" r="1.8" fill="#ffe082"/>
+    </g>
+    <g transform="translate(265,118)" opacity=".75">
+      <path d="M0,-8 Q1.5,-1.5 0,8 Q-1.5,-1.5 0,-8Z" fill="url(#spark)"/>
+      <path d="M-8,0 Q-1.5,1.5 8,0 Q-1.5,-1.5 -8,0Z" fill="url(#spark)"/>
+      <circle cx="0" cy="0" r="1.8" fill="#ffe082"/>
+    </g>
+
+    <!-- floating hearts above bouquet -->
+    <g filter="url(#glowF)">
+      <!-- heart shape macro at various positions -->
+      <path d="M210,25 C207,20 200,20 200,28 C200,34 210,42 210,42 C210,42 220,34 220,28 C220,20 213,20 210,25Z" fill="url(#hrt)" opacity=".85"/>
+      <path d="M170,38 C168,34 163,34 163,40 C163,45 170,51 170,51 C170,51 177,45 177,40 C177,34 172,34 170,38Z" fill="url(#hrt)" opacity=".7" transform="scale(.8) translate(40,6)"/>
+      <path d="M250,38 C248,34 243,34 243,40 C243,45 250,51 250,51 C250,51 257,45 257,40 C257,34 252,34 250,38Z" fill="url(#hrt)" opacity=".7" transform="scale(.8) translate(-46,6)"/>
+    </g>
+
+    <!-- soft dew drops on stems -->
+    <ellipse cx="188" cy="170" rx="3" ry="2" fill="rgba(255,255,255,.7)" transform="rotate(-10,188,170)"/>
+    <ellipse cx="232" cy="175" rx="3" ry="2" fill="rgba(255,255,255,.65)" transform="rotate(10,232,175)"/>
+    <ellipse cx="210" cy="155" rx="2.5" ry="1.8" fill="rgba(255,255,255,.6)"/>
+  </svg>
+
+  <p class="question">Will you go on a date with me? 🌹</p>
+
+  <div class="btn-area" id="btnArea">
+    <button class="btn-yes" onclick="goToPage(2)">Yes 💕</button>
+    <button class="btn-no" id="noBtn">No</button>
+  </div>
+</div>
+</div><!-- /page1 -->
+
+
+<!-- ═══════════════════ PAGE 2 – Celebration ═══════════════════ -->
+<div class="page" id="page2">
+<div class="cfwrap" id="cfWrap"></div>
+<div class="p2wrap">
+
+  <!--
+    CELEBRATION ILLUSTRATION:
+    Two overlapping hearts intertwined with rose petals raining down,
+    surrounded by confetti and sparkles. Warm golden glow.
+  -->
+  <svg class="art" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:400px;">
+    <defs>
+      <radialGradient id="glow2" cx="50%" cy="55%" r="55%">
+        <stop offset="0%" stop-color="#ffe8f0" stop-opacity=".95"/>
+        <stop offset="100%" stop-color="#fff0f5" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="heart1g" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/>
+        <stop offset="55%" stop-color="#d42040"/>
+        <stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <radialGradient id="heart2g" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ffb8d0"/>
+        <stop offset="55%" stop-color="#e84080"/>
+        <stop offset="100%" stop-color="#c0186a"/>
+      </radialGradient>
+      <radialGradient id="rp1b" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/><stop offset="55%" stop-color="#d42040"/><stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <linearGradient id="leafb" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#66bb6a"/><stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+      <filter id="heartGlow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="softGlow2"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+
+    <!-- background warm glow -->
+    <ellipse cx="200" cy="150" rx="190" ry="120" fill="url(#glow2)"/>
+
+    <!-- confetti pieces in SVG (supplement the CSS ones) -->
+    <rect x="20" y="15" width="10" height="16" rx="3" fill="#f48fb1" transform="rotate(22,20,15)" opacity=".85"/>
+    <rect x="75" y="8" width="9" height="13" rx="2" fill="#ffe082" transform="rotate(-18,75,8)" opacity=".8"/>
+    <rect x="310" y="12" width="11" height="15" rx="3" fill="#c0392b" transform="rotate(28,310,12)" opacity=".85"/>
+    <rect x="365" y="28" width="9" height="12" rx="2" fill="#90caf9" transform="rotate(-22,365,28)" opacity=".8"/>
+    <rect x="48" y="45" width="7" height="11" rx="2" fill="#ffe082" transform="rotate(42,48,45)" opacity=".75"/>
+    <rect x="342" y="50" width="8" height="12" rx="2" fill="#f48fb1" transform="rotate(-38,342,50)" opacity=".75"/>
+    <rect x="15" y="130" width="8" height="11" rx="2" fill="#c0392b" transform="rotate(16,15,130)" opacity=".65"/>
+    <rect x="378" y="115" width="8" height="12" rx="2" fill="#ffe082" transform="rotate(-28,378,115)" opacity=".65"/>
+    <circle cx="105" cy="25" r="6" fill="#f48fb1" opacity=".75"/>
+    <circle cx="295" cy="22" r="6" fill="#ffe082" opacity=".75"/>
+    <circle cx="155" cy="12" r="5" fill="#c0392b" opacity=".7"/>
+    <circle cx="245" cy="15" r="5" fill="#90caf9" opacity=".7"/>
+    <circle cx="60" cy="85" r="4" fill="#f48fb1" opacity=".55"/>
+    <circle cx="338" cy="80" r="4" fill="#ffe082" opacity=".55"/>
+    <!-- falling petals -->
+    <ellipse cx="35" cy="70" rx="10" ry="5" fill="#f48fb1" opacity=".55" transform="rotate(-25,35,70)"/>
+    <ellipse cx="368" cy="65" rx="9" ry="5" fill="#f06090" opacity=".5" transform="rotate(20,368,65)"/>
+    <ellipse cx="25" cy="185" rx="8" ry="4" fill="#f48fb1" opacity=".45" transform="rotate(30,25,185)"/>
+    <ellipse cx="375" cy="175" rx="8" ry="4" fill="#e84070" opacity=".45" transform="rotate(-18,375,175)"/>
+
+    <!-- ═══ TWO BIG INTERTWINED HEARTS ═══ -->
+    <!-- glow behind hearts -->
+    <ellipse cx="200" cy="130" rx="100" ry="70" fill="#ffb0c8" opacity=".25" filter="url(#softGlow2)"/>
+
+    <!-- LEFT / back heart (pink, slightly offset left) -->
+    <g transform="translate(165,85)" filter="url(#heartGlow)">
+      <path d="M35,15 C32,6 22,6 22,17 C22,26 35,38 35,38 C35,38 48,26 48,17 C48,6 38,6 35,15Z"
+            fill="url(#heart2g)" transform="scale(3.2)" opacity=".92"/>
+    </g>
+
+    <!-- RIGHT / front heart (deep red, slightly offset right) -->
+    <g transform="translate(195,75)" filter="url(#heartGlow)">
+      <path d="M35,15 C32,6 22,6 22,17 C22,26 35,38 35,38 C35,38 48,26 48,17 C48,6 38,6 35,15Z"
+            fill="url(#heart1g)" transform="scale(3.2)" opacity=".95"/>
+    </g>
+
+    <!-- heart highlights (light reflection) -->
+    <ellipse cx="215" cy="105" rx="18" ry="10" fill="rgba(255,220,230,.5)" transform="rotate(-20,215,105)"/>
+    <ellipse cx="248" cy="100" rx="14" ry="8" fill="rgba(255,220,230,.4)" transform="rotate(-25,248,100)"/>
+
+    <!-- rose petals raining into / around hearts -->
+    <g opacity=".85">
+      <ellipse cx="130" cy="100" rx="12" ry="6" fill="#f06090" transform="rotate(-40,130,100)"/>
+      <ellipse cx="280" cy="95" rx="11" ry="6" fill="#e84070" transform="rotate(35,280,95)"/>
+      <ellipse cx="150" cy="190" rx="10" ry="5" fill="#f48fb1" transform="rotate(-25,150,190)"/>
+      <ellipse cx="260" cy="188" rx="11" ry="5" fill="#f06090" transform="rotate(28,260,188)"/>
+      <ellipse cx="110" cy="155" rx="9" ry="5" fill="#f48fb1" transform="rotate(15,110,155)"/>
+      <ellipse cx="295" cy="150" rx="9" ry="5" fill="#e84070" transform="rotate(-20,295,150)"/>
+    </g>
+
+    <!-- sparkle stars -->
+    <g transform="translate(140,75)" opacity=".9">
+      <path d="M0,-11 Q2,-2 0,11 Q-2,-2 0,-11Z" fill="#ffe082"/>
+      <path d="M-11,0 Q-2,2 11,0 Q-2,-2 -11,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="2" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(290,70)" opacity=".88">
+      <path d="M0,-10 Q2,-2 0,10 Q-2,-2 0,-10Z" fill="#ffe082"/>
+      <path d="M-10,0 Q-2,2 10,0 Q-2,-2 -10,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="1.8" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(200,62)" opacity=".85">
+      <path d="M0,-9 Q1.5,-1.5 0,9 Q-1.5,-1.5 0,-9Z" fill="#ffe082"/>
+      <path d="M-9,0 Q-1.5,1.5 9,0 Q-1.5,-1.5 -9,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="1.6" fill="#fff9c4"/>
+    </g>
+
+    <!-- small rose bud bottom of scene -->
+    <g transform="translate(185,220) rotate(-8)">
+      <path d="M0,22 Q-2,14 0,8 Q2,14 0,22Z" stroke="#2e7d32" stroke-width="3" fill="none"/>
+      <ellipse cx="-8" cy="5" rx="9" ry="6" fill="url(#rp1b)" transform="rotate(-30,-8,5)" opacity=".9"/>
+      <ellipse cx="8" cy="5" rx="9" ry="6" fill="url(#rp1b)" transform="rotate(30,8,5)" opacity=".9"/>
+      <circle cx="0" cy="2" r="6" fill="#b01828"/>
+      <circle cx="0" cy="2" r="3.5" fill="#d03050"/>
+    </g>
+    <g transform="translate(222,222) rotate(8)">
+      <path d="M0,22 Q-2,14 0,8 Q2,14 0,22Z" stroke="#2e7d32" stroke-width="3" fill="none"/>
+      <ellipse cx="-8" cy="5" rx="9" ry="6" fill="url(#rp1b)" transform="rotate(-30,-8,5)" opacity=".9"/>
+      <ellipse cx="8" cy="5" rx="9" ry="6" fill="url(#rp1b)" transform="rotate(30,8,5)" opacity=".9"/>
+      <circle cx="0" cy="2" r="6" fill="#a81828"/>
+      <circle cx="0" cy="2" r="3.5" fill="#c83050"/>
+    </g>
+
+    <!-- text sparkles at bottom -->
+    <text x="88" y="245" font-size="16" opacity=".7">✨</text>
+    <text x="300" y="245" font-size="16" opacity=".7">✨</text>
+    <text x="192" y="255" font-size="18" opacity=".75">💕</text>
+  </svg>
+
+  <div class="exclaim-row">
+    <span class="exclaim">no way. 😳</span>
+    <span class="exclaim">NO WAY.</span>
+  </div>
+  <p style="font-size:14px;color:#2d2d2d;">I had a whole speech prepared for if you said no</p>
+  <button class="btn-main" onclick="goToPage(3)">okay okay! 🎉</button>
+</div>
+</div>
+
+
+<!-- ═══════════════════ PAGE 3 – When ═══════════════════ -->
+<div class="page" id="page3">
+<div class="p3wrap">
+  <!-- small decorative rose accent -->
+  <svg class="art" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" width="180" style="margin-bottom:-8px;">
+    <defs>
+      <radialGradient id="rp3a" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/><stop offset="55%" stop-color="#d42040"/><stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <linearGradient id="leaf3" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#66bb6a"/><stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+    </defs>
+    <!-- left rose bud -->
+    <g transform="translate(60,38) rotate(-15)">
+      <path d="M0,0 Q0,-18 0,-28" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M0,-16 Q-12,-12 -14,-6 Q-8,-8 0,-12Z" fill="url(#leaf3)"/>
+      <ellipse cx="-9" cy="-28" rx="10" ry="7" fill="url(#rp3a)" transform="rotate(-30,-9,-28)"/>
+      <ellipse cx="9" cy="-28" rx="10" ry="7" fill="url(#rp3a)" transform="rotate(30,9,-28)"/>
+      <circle cx="0" cy="-30" r="8" fill="#b01828"/>
+      <circle cx="0" cy="-30" r="5" fill="#d03050"/>
+    </g>
+    <!-- right rose bud -->
+    <g transform="translate(140,38) rotate(15)">
+      <path d="M0,0 Q0,-18 0,-28" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M0,-16 Q12,-12 14,-6 Q8,-8 0,-12Z" fill="url(#leaf3)"/>
+      <ellipse cx="-9" cy="-28" rx="10" ry="7" fill="url(#rp3a)" transform="rotate(-30,-9,-28)"/>
+      <ellipse cx="9" cy="-28" rx="10" ry="7" fill="url(#rp3a)" transform="rotate(30,9,-28)"/>
+      <circle cx="0" cy="-30" r="8" fill="#a81828"/>
+      <circle cx="0" cy="-30" r="5" fill="#c83050"/>
+    </g>
+    <!-- center heart -->
+    <g transform="translate(100,20)">
+      <path d="M0,12 C-2,6 -10,6 -10,13 C-10,19 0,26 0,26 C0,26 10,19 10,13 C10,6 2,6 0,12Z" fill="#d42040" opacity=".85"/>
+    </g>
+    <!-- scattered petals -->
+    <ellipse cx="30" cy="48" rx="8" ry="4" fill="#f48fb1" opacity=".55" transform="rotate(-30,30,48)"/>
+    <ellipse cx="170" cy="48" rx="8" ry="4" fill="#f48fb1" opacity=".55" transform="rotate(30,170,48)"/>
+    <text x="15" y="30" font-size="12" opacity=".5">🌸</text>
+    <text x="168" y="30" font-size="12" opacity=".5">🌸</text>
+  </svg>
+
+  <p class="sec-title">So… when are you free? 📅</p>
+  <label class="plabel">Pick a Day</label>
+  <input type="date" id="dateInput" min="2026-06-16" max="2026-12-31" value="2026-06-16"/>
+  <label class="plabel">What Time? 😊</label>
+  <div class="topts">
+    <label class="topt" id="opt6" onclick="rejectTime(this)">
+      <input type="radio" name="time" id="r6"/>
+      6:00 PM – eating with the grandmas 👵
+    </label>
+    <label class="topt" id="opt730" onclick="rejectTime(this)">
+      <input type="radio" name="time" id="r730"/>
+      7:30 PM – certified rizz hour 😎
+    </label>
+    <label class="topt" id="opt9" onclick="selectTime9(this)">
+      <input type="radio" name="time" id="r9"/>
+      9:00 PM – late night menace mode 😊
+    </label>
+  </div>
+  <div class="rmsg" id="rMsg">😤 nope. that's not it bestie.</div>
+  <button class="btn-main" id="btnWhen" onclick="nextFromWhen()" disabled
+    style="background:#ccc;cursor:not-allowed;box-shadow:none;">okay next 💕</button>
+</div>
+</div>
+
+
+<!-- ═══════════════════ PAGE 4 – Food ═══════════════════ -->
+<div class="page" id="page4">
+<div class="p4wrap">
+
+  <!--
+    FOOD PAGE ILLUSTRATION:
+    A romantic candlelit table scene –
+    a candle in center with flame glow, surrounded by rose petals and sparkles.
+    Replaces the chef character entirely.
+  -->
+  <svg class="art" viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg" width="240" style="max-width:260px;">
+    <defs>
+      <radialGradient id="tableGlow" cx="50%" cy="70%" r="55%">
+        <stop offset="0%" stop-color="#ffe8c0" stop-opacity=".8"/>
+        <stop offset="100%" stop-color="#fff0f5" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="flame" cx="50%" cy="25%" r="65%">
+        <stop offset="0%" stop-color="#fff9c4"/>
+        <stop offset="40%" stop-color="#ffb300"/>
+        <stop offset="100%" stop-color="#e64a19" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="candleG" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#fff8f8"/>
+        <stop offset="100%" stop-color="#f8d0d8"/>
+      </radialGradient>
+      <radialGradient id="rp4" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/><stop offset="55%" stop-color="#d42040"/><stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <linearGradient id="leaf4" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#66bb6a"/><stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+      <linearGradient id="tableL" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8e8e8"/>
+        <stop offset="100%" stop-color="#e8c8c8"/>
+      </linearGradient>
+      <filter id="flameGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="candleGlow"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+
+    <!-- warm ambient glow from candle -->
+    <ellipse cx="130" cy="120" rx="110" ry="70" fill="url(#tableGlow)"/>
+    <!-- extra warm halo behind flame -->
+    <ellipse cx="130" cy="65" rx="45" ry="38" fill="#ffe0a0" opacity=".35" filter="url(#candleGlow)"/>
+
+    <!-- TABLE surface -->
+    <ellipse cx="130" cy="155" rx="100" ry="22" fill="url(#tableL)" opacity=".7"/>
+    <ellipse cx="130" cy="155" rx="100" ry="22" fill="none" stroke="#e8b8c0" stroke-width="1.5"/>
+    <!-- tablecloth drape hint -->
+    <ellipse cx="130" cy="155" rx="96" ry="18" fill="white" opacity=".4"/>
+
+    <!-- ROSE petals on table -->
+    <ellipse cx="70" cy="152" rx="12" ry="6" fill="#f48fb1" opacity=".65" transform="rotate(-20,70,152)"/>
+    <ellipse cx="92" cy="162" rx="10" ry="5" fill="#f06090" opacity=".6" transform="rotate(10,92,162)"/>
+    <ellipse cx="165" cy="160" rx="11" ry="5" fill="#f48fb1" opacity=".6" transform="rotate(-15,165,160)"/>
+    <ellipse cx="188" cy="150" rx="10" ry="5" fill="#e84070" opacity=".6" transform="rotate(25,188,150)"/>
+    <ellipse cx="50" cy="160" rx="8" ry="4" fill="#f48fb1" opacity=".5" transform="rotate(35,50,160)"/>
+    <ellipse cx="210" cy="158" rx="8" ry="4" fill="#f06090" opacity=".5" transform="rotate(-30,210,158)"/>
+
+    <!-- CANDLE base -->
+    <rect x="118" y="110" width="24" height="40" rx="5" fill="url(#candleG)" stroke="#e8b8c0" stroke-width="1"/>
+    <!-- wax drip -->
+    <path d="M118,115 Q115,125 116,135" stroke="#fff0f0" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M142,118 Q145,128 144,140" stroke="#fff0f0" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".6"/>
+    <!-- candle highlight -->
+    <rect x="122" y="112" width="5" height="35" rx="3" fill="rgba(255,255,255,.5)"/>
+    <!-- wick -->
+    <line x1="130" y1="110" x2="130" y2="100" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/>
+    <!-- FLAME -->
+    <g filter="url(#flameGlow)">
+      <ellipse cx="130" cy="88" rx="10" ry="16" fill="url(#flame)" opacity=".95"/>
+      <ellipse cx="130" cy="92" rx="6" ry="10" fill="#ffee58" opacity=".8"/>
+      <ellipse cx="130" cy="95" rx="3" ry="6" fill="#fff9c4"/>
+    </g>
+    <!-- flame light ring on candle top -->
+    <ellipse cx="130" cy="110" rx="12" ry="4" fill="#ffe082" opacity=".4"/>
+
+    <!-- candle holder / saucer -->
+    <ellipse cx="130" cy="150" rx="22" ry="6" fill="#e8c0c0"/>
+    <ellipse cx="130" cy="148" rx="20" ry="4" fill="#f0d0d0"/>
+
+    <!-- two small ROSE BUDS flanking candle -->
+    <!-- left rose bud -->
+    <g transform="translate(82,148) rotate(-20)">
+      <path d="M0,0 Q-2,-15 0,-26" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M0,-14 Q-10,-10 -12,-4 Q-6,-7 0,-10Z" fill="url(#leaf4)"/>
+      <ellipse cx="-8" cy="-26" rx="9" ry="6" fill="url(#rp4)" transform="rotate(-28,-8,-26)" opacity=".92"/>
+      <ellipse cx="8" cy="-26" rx="9" ry="6" fill="url(#rp4)" transform="rotate(28,8,-26)" opacity=".92"/>
+      <circle cx="0" cy="-28" r="7" fill="#b01828"/>
+      <circle cx="0" cy="-28" r="4" fill="#d03050"/>
+      <circle cx="-1" cy="-29" r="1.5" fill="#ff9ab0" opacity=".7"/>
+    </g>
+    <!-- right rose bud -->
+    <g transform="translate(178,148) rotate(20)">
+      <path d="M0,0 Q2,-15 0,-26" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M0,-14 Q10,-10 12,-4 Q6,-7 0,-10Z" fill="url(#leaf4)"/>
+      <ellipse cx="-8" cy="-26" rx="9" ry="6" fill="url(#rp4)" transform="rotate(-28,-8,-26)" opacity=".92"/>
+      <ellipse cx="8" cy="-26" rx="9" ry="6" fill="url(#rp4)" transform="rotate(28,8,-26)" opacity=".92"/>
+      <circle cx="0" cy="-28" r="7" fill="#a81828"/>
+      <circle cx="0" cy="-28" r="4" fill="#c83050"/>
+      <circle cx="-1" cy="-29" r="1.5" fill="#ff9ab0" opacity=".65"/>
+    </g>
+
+    <!-- sparkles -->
+    <g transform="translate(55,80)" opacity=".8">
+      <path d="M0,-8 Q1.4,-1.4 0,8 Q-1.4,-1.4 0,-8Z" fill="#ffe082"/>
+      <path d="M-8,0 Q-1.4,1.4 8,0 Q-1.4,-1.4 -8,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="1.6" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(205,78)" opacity=".78">
+      <path d="M0,-8 Q1.4,-1.4 0,8 Q-1.4,-1.4 0,-8Z" fill="#ffe082"/>
+      <path d="M-8,0 Q-1.4,1.4 8,0 Q-1.4,-1.4 -8,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="1.6" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(130,42)" opacity=".85">
+      <path d="M0,-10 Q1.8,-1.8 0,10 Q-1.8,-1.8 0,-10Z" fill="#ffe082"/>
+      <path d="M-10,0 Q-1.8,1.8 10,0 Q-1.8,-1.8 -10,0Z" fill="#ffe082"/>
+      <circle cx="0" cy="0" r="2" fill="#fff9c4"/>
+    </g>
+
+    <!-- floating hearts near flame -->
+    <path d="M110,55 C108,50 103,50 103,56 C103,61 110,67 110,67 C110,67 117,61 117,56 C117,50 112,50 110,55Z" fill="#d42040" opacity=".7"/>
+    <path d="M148,60 C146,56 141,56 141,61 C141,66 148,71 148,71 C148,71 155,66 155,61 C155,56 150,56 148,60Z" fill="#e84080" opacity=".6"/>
+  </svg>
+
+  <p class="sec-title">what are we feeling? 🍽️</p>
+  <p style="font-size:13px;color:#2d2d2d;">pick as many as you want, no judgement)</p>
+  <div class="fgrid">
+    <div class="fc" data-food="Pizza" onclick="toggleFood(this)"><span class="fe">🍕</span><span class="fn">Pizza</span></div>
+    <div class="fc" data-food="Sushi" onclick="toggleFood(this)"><span class="fe">🍣</span><span class="fn">Sushi</span></div>
+    <div class="fc" data-food="Burgers" onclick="toggleFood(this)"><span class="fe">🍔</span><span class="fn">Burgers</span></div>
+    <div class="fc" data-food="Pasta" onclick="toggleFood(this)"><span class="fe">🍝</span><span class="fn">Pasta</span></div>
+    <div class="fc" data-food="Tacos" onclick="toggleFood(this)"><span class="fe">🌮</span><span class="fn">Tacos</span></div>
+    <div class="fc" data-food="Ramen" onclick="toggleFood(this)"><span class="fe">🍜</span><span class="fn">Ramen</span></div>
+  </div>
+  <button class="btn-main" onclick="nextFromFood()">this one! 🍴</button>
+</div>
+</div>
+
+
+<!-- ═══════════════════ PAGE 5 – It's a Date ═══════════════════ -->
+<div class="page" id="page5">
+<div class="p5wrap">
+
+  <!--
+    CONFIRMATION ILLUSTRATION:
+    A beautiful full bloom rose with a ribbon and floating hearts everywhere.
+    Sparkle glow effect. Celebratory and warm.
+  -->
+  <svg class="art" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:360px;">
+    <defs>
+      <radialGradient id="glow5" cx="50%" cy="60%" r="55%">
+        <stop offset="0%" stop-color="#ffe8f0" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#fff0f5" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="rp5" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/><stop offset="55%" stop-color="#d42040"/><stop offset="100%" stop-color="#8b0820"/>
+      </radialGradient>
+      <radialGradient id="rp5b" cx="38%" cy="28%" r="65%">
+        <stop offset="0%" stop-color="#ffaac0"/><stop offset="55%" stop-color="#e03060"/><stop offset="100%" stop-color="#900820"/>
+      </radialGradient>
+      <linearGradient id="leaf5" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#66bb6a"/><stop offset="100%" stop-color="#1b5e20"/>
+      </linearGradient>
+      <linearGradient id="rib5" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f48fb1"/><stop offset="100%" stop-color="#c2185b"/>
+      </linearGradient>
+      <radialGradient id="heart5" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ff8fa8"/><stop offset="100%" stop-color="#c0192b"/>
+      </radialGradient>
+      <radialGradient id="spark5" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#ff8f00" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="bigGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <ellipse cx="180" cy="175" rx="170" ry="40" fill="url(#glow5)"/>
+
+    <!-- background scattered petals -->
+    <ellipse cx="25" cy="50" rx="10" ry="5" fill="#f48fb1" opacity=".5" transform="rotate(-28,25,50)"/>
+    <ellipse cx="335" cy="55" rx="10" ry="5" fill="#f06090" opacity=".48" transform="rotate(22,335,55)"/>
+    <ellipse cx="30" cy="150" rx="9" ry="4" fill="#f48fb1" opacity=".4" transform="rotate(35,30,150)"/>
+    <ellipse cx="330" cy="145" rx="9" ry="4" fill="#e84070" opacity=".4" transform="rotate(-30,330,145)"/>
+
+    <!-- stem -->
+    <path d="M180,185 Q178,155 180,125 Q182,95 180,65" stroke="#2e7d32" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    <!-- leaves -->
+    <path d="M180,140 Q152,128 148,112 Q162,118 180,132Z" fill="url(#leaf5)"/>
+    <path d="M180,140 Q208,128 212,112 Q198,118 180,132Z" fill="url(#leaf5)" opacity=".85"/>
+    <path d="M180,108 Q156,98 153,84 Q166,90 180,102Z" fill="url(#leaf5)" opacity=".9"/>
+    <path d="M180,108 Q204,98 207,84 Q194,90 180,102Z" fill="url(#leaf5)" opacity=".8"/>
+    <!-- leaf veins -->
+    <path d="M178,132 Q162,124 156,116" fill="none" stroke="#1b5e20" stroke-width="1.2" opacity=".5"/>
+    <path d="M178,100 Q164,93 158,88" fill="none" stroke="#1b5e20" stroke-width="1.2" opacity=".5"/>
+
+    <!-- ribbon on stem -->
+    <path d="M162,158 Q180,164 198,158" fill="none" stroke="url(#rib5)" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="180" cy="158" rx="7" ry="5" fill="url(#rib5)"/>
+    <path d="M173,158 Q160,148 155,153 Q162,162 173,158Z" fill="url(#rib5)" opacity=".9"/>
+    <path d="M187,158 Q200,148 205,153 Q198,162 187,158Z" fill="url(#rib5)" opacity=".9"/>
+    <path d="M176,162 Q170,174 166,184" stroke="url(#rib5)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M184,162 Q190,174 194,184" stroke="url(#rib5)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+    <!-- LARGE FULL BLOOM ROSE -->
+    <g transform="translate(180,60)" filter="url(#bigGlow)">
+      <!-- sepals -->
+      <path d="M-8,25 Q-18,12 -10,0 Q0,14 0,25Z" fill="#2e7d32"/>
+      <path d="M8,25 Q18,12 10,0 Q0,14 0,25Z" fill="#388e3c"/>
+      <path d="M0,28 Q-6,12 0,0 Q6,12 0,28Z" fill="#2e7d32"/>
+      <!-- outermost petals -->
+      <ellipse cx="-22" cy="6" rx="17" ry="11" fill="url(#rp5)" transform="rotate(-40,-22,6)" opacity=".92"/>
+      <ellipse cx="22" cy="6" rx="17" ry="11" fill="url(#rp5)" transform="rotate(40,22,6)" opacity=".92"/>
+      <ellipse cx="0" cy="-22" rx="14" ry="11" fill="url(#rp5)" opacity=".95"/>
+      <ellipse cx="-20" cy="-16" rx="16" ry="10" fill="url(#rp5b)" transform="rotate(-62,-20,-16)" opacity=".9"/>
+      <ellipse cx="20" cy="-16" rx="16" ry="10" fill="url(#rp5b)" transform="rotate(62,20,-16)" opacity=".9"/>
+      <!-- mid petals -->
+      <ellipse cx="-13" cy="-4" rx="15" ry="10" fill="url(#rp5b)" transform="rotate(-25,-13,-4)" opacity=".95"/>
+      <ellipse cx="13" cy="-4" rx="15" ry="10" fill="url(#rp5b)" transform="rotate(25,13,-4)" opacity=".95"/>
+      <ellipse cx="0" cy="-14" rx="14" ry="9" fill="url(#rp5)" opacity=".95"/>
+      <ellipse cx="-10" cy="-12" rx="12" ry="8" fill="url(#rp5b)" transform="rotate(-45,-10,-12)" opacity=".9"/>
+      <ellipse cx="10" cy="-12" rx="12" ry="8" fill="url(#rp5b)" transform="rotate(45,10,-12)" opacity=".9"/>
+      <!-- inner petals -->
+      <ellipse cx="-6" cy="2" rx="11" ry="8" fill="url(#rp5)" transform="rotate(-20,-6,2)" opacity=".95"/>
+      <ellipse cx="6" cy="2" rx="11" ry="8" fill="url(#rp5)" transform="rotate(20,6,2)" opacity=".95"/>
+      <ellipse cx="0" cy="-6" rx="10" ry="7" fill="url(#rp5b)"/>
+      <!-- center -->
+      <circle cx="0" cy="0" r="13" fill="#8b0818"/>
+      <circle cx="0" cy="0" r="9" fill="#b02030"/>
+      <circle cx="0" cy="0" r="6" fill="#d03858"/>
+      <circle cx="0" cy="0" r="3.5" fill="#e85070"/>
+      <circle cx="-1.5" cy="-1.5" r="2" fill="#ff9ab0" opacity=".8"/>
+      <!-- petal highlights -->
+      <path d="M-16,10 Q-13,2 -7,0" fill="none" stroke="rgba(255,160,180,.65)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M16,10 Q13,2 7,0" fill="none" stroke="rgba(255,160,180,.55)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-12,-18 Q-6,-10 0,-8" fill="none" stroke="rgba(255,160,180,.55)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12,-18 Q6,-10 0,-8" fill="none" stroke="rgba(255,160,180,.5)" stroke-width="2" stroke-linecap="round"/>
+      <!-- dew drops -->
+      <ellipse cx="8" cy="10" rx="3.5" ry="2.2" fill="rgba(255,255,255,.7)" transform="rotate(-15,8,10)"/>
+      <ellipse cx="-5" cy="-16" rx="2.8" ry="1.8" fill="rgba(255,255,255,.65)" transform="rotate(10,-5,-16)"/>
+    </g>
+
+    <!-- floating hearts all around -->
+    <path d="M85,40 C83,34 76,34 76,41 C76,47 85,54 85,54 C85,54 94,47 94,41 C94,34 87,34 85,40Z" fill="url(#heart5)" opacity=".82"/>
+    <path d="M275,38 C273,33 267,33 267,39 C267,44 275,50 275,50 C275,50 283,44 283,39 C283,33 277,33 275,38Z" fill="url(#heart5)" opacity=".8"/>
+    <path d="M52,100 C50,96 45,96 45,101 C45,106 52,111 52,111 C52,111 59,106 59,101 C59,96 54,96 52,100Z" fill="url(#heart5)" opacity=".7"/>
+    <path d="M310,95 C308,91 303,91 303,96 C303,101 310,106 310,106 C310,106 317,101 317,96 C317,91 312,91 310,95Z" fill="url(#heart5)" opacity=".7"/>
+    <path d="M140,22 C138,18 134,18 134,22 C134,26 140,30 140,30 C140,30 146,26 146,22 C146,18 142,18 140,22Z" fill="url(#heart5)" opacity=".65"/>
+    <path d="M222,20 C220,16 216,16 216,20 C216,24 222,28 222,28 C222,28 228,24 228,20 C228,16 224,16 222,20Z" fill="url(#heart5)" opacity=".65"/>
+
+    <!-- sparkles -->
+    <g transform="translate(50,48)" opacity=".88">
+      <path d="M0,-10 Q1.8,-1.8 0,10 Q-1.8,-1.8 0,-10Z" fill="url(#spark5)"/>
+      <path d="M-10,0 Q-1.8,1.8 10,0 Q-1.8,-1.8 -10,0Z" fill="url(#spark5)"/>
+      <circle cx="0" cy="0" r="2" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(310,45)" opacity=".86">
+      <path d="M0,-10 Q1.8,-1.8 0,10 Q-1.8,-1.8 0,-10Z" fill="url(#spark5)"/>
+      <path d="M-10,0 Q-1.8,1.8 10,0 Q-1.8,-1.8 -10,0Z" fill="url(#spark5)"/>
+      <circle cx="0" cy="0" r="2" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(105,12)" opacity=".82">
+      <path d="M0,-8 Q1.4,-1.4 0,8 Q-1.4,-1.4 0,-8Z" fill="url(#spark5)"/>
+      <path d="M-8,0 Q-1.4,1.4 8,0 Q-1.4,-1.4 -8,0Z" fill="url(#spark5)"/>
+      <circle cx="0" cy="0" r="1.6" fill="#fff9c4"/>
+    </g>
+    <g transform="translate(258,12)" opacity=".82">
+      <path d="M0,-8 Q1.4,-1.4 0,8 Q-1.4,-1.4 0,-8Z" fill="url(#spark5)"/>
+      <path d="M-8,0 Q-1.4,1.4 8,0 Q-1.4,-1.4 -8,0Z" fill="url(#spark5)"/>
+      <circle cx="0" cy="0" r="1.6" fill="#fff9c4"/>
+    </g>
+    <text x="12" y="145" font-size="14" opacity=".55">🌸</text>
+    <text x="330" y="140" font-size="14" opacity=".55">🌸</text>
+    <text x="168" y="195" font-size="16" opacity=".6">💕</text>
+  </svg>
+
+  <p style="font-size:clamp(22px,5vw,32px);font-weight:700;color:var(--red);">It's a date! ❤️</p>
+  <p style="font-size:14px;color:#2d2d2d;">cool cool cool. 9:00 PM, pretending I'm not freaking out rn 🫠</p>
+  <p style="font-size:12px;color:#2d2d2d;font-style:italic;">p.s normal people text. I made a website during lunch for you, no big deal.</p>
+  <div class="sbox">
+    <div class="srow"><span class="si">📅</span>
+      <div class="sd">
+        <span class="sl">WHEN</span>
+        <span class="sv" id="sumDate">–</span>
+        <span class="sv" style="font-size:12px;color:#888;">9:00 PM – late night menace mode 😊</span>
+      </div>
+    </div>
+    <div class="srow"><span class="si">🍽️</span>
+      <div class="sd"><span class="sl">FOOD</span><span class="sv" id="sumFood">–</span></div>
+    </div>
+  </div>
+  <button class="btn-main" onclick="sendPlan()">copy plan & text me 💌</button>
+  <p style="font-size:11px;color:#aaa;margin-top:-8px;">opens WhatsApp + sends you an email</p>
+</div>
+</div>
+
+
+<script>
+/* floating petals / hearts bg */
+const hbg=document.getElementById('hbg');
+const syms=['🌸','💕','🌹','❤️','✨','🌺'];
+syms.forEach(s=>{
+  for(let j=0;j<4;j++){
+    const el=document.createElement('div');el.className='hf';el.textContent=s;
+    el.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*14}px;
+      animation-delay:${Math.random()*10}s;animation-duration:${8+Math.random()*7}s;`;
+    hbg.appendChild(el);
+  }
+});
+
+/* NO button orbit around YES */
+const ba=document.getElementById('btnArea');
+const nb=document.getElementById('noBtn');
+const OR=105;
+let ang=50;
+function placeNo(d){
+  const r=d*Math.PI/180;
+  const cx=ba.offsetWidth/2, cy=ba.offsetHeight/2;
+  nb.style.left=(cx+OR*Math.cos(r)-nb.offsetWidth/2)+'px';
+  nb.style.top =(cy+OR*Math.sin(r)-nb.offsetHeight/2)+'px';
+}
+window.addEventListener('load',()=>placeNo(ang));
+window.addEventListener('resize',()=>placeNo(ang));
+nb.addEventListener('mouseenter',()=>{ang=(ang+118+Math.random()*70)%360;placeNo(ang);});
+nb.addEventListener('touchstart',e=>{e.preventDefault();ang=(ang+118+Math.random()*70)%360;placeNo(ang);});
+
+/* confetti on page 2 */
+function spawnConfetti(){
+  const w=document.getElementById('cfWrap');if(!w)return;w.innerHTML='';
+  const cols=['#C0392B','#F48FB1','#FFD700','#FF69B4','#90caf9','#fff','#f06292'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');el.className='cfp';
+    el.style.cssText=`left:${Math.random()*100}%;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      animation-delay:${Math.random()*4}s;animation-duration:${3+Math.random()*4}s;
+      width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;
+      border-radius:${Math.random()>.5?'50%':'3px'};`;
+    w.appendChild(el);
+  }
+}
+
+/* page navigation */
+function goToPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  window.scrollTo(0,0);
+  if(n===2)spawnConfetti();
+  if(n===5)buildSummary();
+}
+
+/* time selection */
+let timeOk=false;
+const rmsgs=["😤 nope. that's not it bestie.","🙅 uh uh. scroll down.","😒 really? REALLY?","🤨 nice try though.","😂 babe. come on.","👀 I literally made only one clickable."];
+let ri=0;
+function rejectTime(el){
+  document.querySelectorAll('.topt').forEach(t=>t.classList.remove('ok','bad'));
+  document.querySelectorAll('#page3 input[type=radio]').forEach(r=>r.checked=false);
+  void el.offsetWidth;
+  el.classList.add('bad');
+  const rm=document.getElementById('rMsg');
+  rm.textContent=rmsgs[ri++%rmsgs.length];rm.classList.add('show');
+  const btn=document.getElementById('btnWhen');
+  btn.disabled=true;btn.style.background='#ccc';btn.style.cursor='not-allowed';btn.style.boxShadow='none';
+  timeOk=false;
+  setTimeout(()=>el.classList.remove('bad'),480);
+}
+function selectTime9(el){
+  document.querySelectorAll('.topt').forEach(t=>t.classList.remove('ok','bad'));
+  document.getElementById('r9').checked=true;
+  el.classList.add('ok');
+  document.getElementById('rMsg').classList.remove('show');
+  const btn=document.getElementById('btnWhen');
+  btn.disabled=false;btn.style.background='var(--red)';
+  btn.style.cursor='pointer';btn.style.boxShadow='0 6px 20px rgba(192,57,43,.32)';
+  timeOk=true;
+}
+function nextFromWhen(){if(!timeOk)return;goToPage(4);}
+
+/* food */
+const selF=new Set();
+const fEm={Pizza:'🍕',Sushi:'🍣',Burgers:'🍔',Pasta:'🍝',Tacos:'🌮',Ramen:'🍜'};
+function toggleFood(c){
+  const f=c.dataset.food;
+  if(selF.has(f)){selF.delete(f);c.classList.remove('sel');}
+  else{selF.add(f);c.classList.add('sel');}
+}
+function nextFromFood(){
+  if(selF.size===0){alert('Pick at least one! 😄');return;}
+  goToPage(5);
+}
+
+/* summary */
+function buildSummary(){
+  const rv=document.getElementById('dateInput').value;
+  const d=rv?new Date(rv+'T12:00:00'):new Date('2026-06-16T12:00:00');
+  document.getElementById('sumDate').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sumFood').textContent=[...selF].map(f=>fEm[f]+' '+f).join(', ')||'–';
+}
+
+/* send */
+function sendPlan(){
+  const rv=document.getElementById('dateInput').value;
+  const d=rv?new Date(rv+'T12:00:00'):new Date('2026-06-16T12:00:00');
+  const ds=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const fs=[...selF].join(', ');
+  window.open(`https://wa.me/256740840572?text=${encodeURIComponent('🌹 It\'s a date!\n\n📅 When: '+ds+' at 9:00 PM\n🍽️ Food: '+fs+'\n\n(I made you a whole website for this 🫠 no big deal)')}`,'_blank');
+  window.open(`mailto:kyky13194@gmail.com?subject=${encodeURIComponent('Our Date Plan 🌹')}&body=${encodeURIComponent('Date: '+ds+'\nTime: 9:00 PM – late night menace mode\nFood: '+fs+'\n\nMade with love 💕')}`,'_blank');
+}
+</script>
+</body>
+</html>
